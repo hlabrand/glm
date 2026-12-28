@@ -133,7 +133,7 @@
 
 // N2235 Generalized Constant Expressions http://www.open-std.org/jtc1/sc22/wg21/docs/papers/2007/n2235.pdf
 // N3652 Extended Constant Expressions http://www.open-std.org/jtc1/sc22/wg21/docs/papers/2013/n3652.html
-#if (GLM_ARCH & GLM_ARCH_SIMD_BIT) // Compiler SIMD intrinsics don't support constexpr...
+#if (GLM_ARCH & GLM_ARCH_SIMD_BIT) && !(GLM_ARCH & GLM_ARCH_SH4ZAM_BIT) // Compiler SIMD intrinsics don't support constexpr...
 #	define GLM_HAS_CONSTEXPR 0
 #else
 #	define GLM_HAS_CONSTEXPR 1
@@ -686,6 +686,10 @@ namespace detail
 #		pragma message("GLM: PowerPC 64 bits build target")
 #	elif (GLM_ARCH & GLM_ARCH_PPC_BIT) && (GLM_MODEL == GLM_MODEL_32)
 #		pragma message("GLM: PowerPC 32 bits build target")
+#	elif (GLM_ARCH & GLM_ARCH_SH4ZAM_BIT)
+#		pragma message("GLM: SuperH SH-4 32 bits with SH4ZAM instruction set build target")
+#	elif (GLM_ARCH & GLM_ARCH_SH4_BIT)
+#		pragma message("GLM: SuperH SH-4 32 bits build target")
 #	else
 #		pragma message("GLM: Unknown build target")
 #	endif//GLM_ARCH

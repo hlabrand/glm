@@ -309,7 +309,8 @@
 #define GLM_ARCH_MIPS_BIT	  (0x10000000)
 #define GLM_ARCH_PPC_BIT	  (0x20000000)
 #define GLM_ARCH_ARM_BIT	  (0x40000000)
-#define GLM_ARCH_ARMV8_BIT  (0x01000000)
+#define GLM_ARCH_ARMV8_BIT	  (0x01000000)
+#define GLM_ARCH_SH4_BIT	  (0x02000000)
 #define GLM_ARCH_X86_BIT	  (0x80000000)
 
 #define GLM_ARCH_SIMD_BIT	(0x00001000)
@@ -323,6 +324,7 @@
 #define GLM_ARCH_SSE42_BIT	(0x00000040)
 #define GLM_ARCH_AVX_BIT	(0x00000080)
 #define GLM_ARCH_AVX2_BIT	(0x00000100)
+#define GLM_ARCH_SH4ZAM_BIT	(0x00000200)
 
 #define GLM_ARCH_UNKNOWN	(0)
 #define GLM_ARCH_X86		(GLM_ARCH_X86_BIT)
@@ -339,9 +341,16 @@
 #define GLM_ARCH_NEON		(GLM_ARCH_NEON_BIT | GLM_ARCH_SIMD_BIT | GLM_ARCH_ARM)
 #define GLM_ARCH_MIPS		(GLM_ARCH_MIPS_BIT)
 #define GLM_ARCH_PPC		(GLM_ARCH_PPC_BIT)
+#define GLM_ARCH_SH4		(GLM_ARCH_SH4_BIT)
+#define GLM_ARCH_SH4ZAM		(GLM_ARCH_SH4ZAM_BIT | GLM_ARCH_SIMD_BIT | GLM_ARCH_SH4_BIT)
 
 #if defined(GLM_FORCE_ARCH_UNKNOWN) || defined(GLM_FORCE_PURE)
 #	define GLM_ARCH GLM_ARCH_UNKNOWN
+#elif defined(GLM_FORCE_SH4ZAM) && !defined(GLM_FORCE_XYZW_ONLY)
+#	define GLM_ARCH (GLM_ARCH_SH4ZAM)
+#	ifndef GLM_FORCE_INTRINSICS
+#		define GLM_FORCE_INTRINSICS
+#	endif
 #elif defined(GLM_FORCE_NEON)
 #	if __ARM_ARCH >= 8
 #		define GLM_ARCH (GLM_ARCH_ARMV8)
@@ -400,6 +409,10 @@
 #		define GLM_ARCH (GLM_ARCH_MIPS)
 #	elif defined(__powerpc__ ) || defined(_M_PPC)
 #		define GLM_ARCH (GLM_ARCH_PPC)
+#	elif (defined(__sh__) || defined(__SH__)) && (defined(__SH4_SINGLE__) || defined(__SH4_SINGLE_ONLY__))
+#		define GLM_ARCH (GLM_ARCH_SH4ZAM)
+#	elif defined(__sh__) || defined(__SH__)
+#		define GLM_ARCH (GLM_ARCH_SH4)
 #	else
 #		define GLM_ARCH (GLM_ARCH_UNKNOWN)
 #	endif
@@ -412,6 +425,8 @@
 #		define GLM_ARCH (GLM_ARCH_PPC)
 #	elif defined(__mips__)
 #		define GLM_ARCH (GLM_ARCH_MIPS)
+#	elif defined(__sh__) || defined(__SH__)
+#		define GLM_ARCH (GLM_ARCH_SH4)
 #	else
 #		define GLM_ARCH (GLM_ARCH_UNKNOWN)
 #	endif
@@ -436,6 +451,8 @@
 #	include <emmintrin.h>
 #elif GLM_ARCH & GLM_ARCH_NEON_BIT
 #	include "neon.h"
+#elif GLM_ARCH & GLM_ARCH_SH4ZAM_BIT
+#	include "sh4zam.h"
 #endif//GLM_ARCH
 
 #if GLM_ARCH & GLM_ARCH_SSE2_BIT

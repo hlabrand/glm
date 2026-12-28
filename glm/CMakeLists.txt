@@ -50,6 +50,20 @@ target_include_directories(glm-header-only INTERFACE
 	"$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
 )
 
+if (GLM_ENABLE_SIMD_SH4ZAM)
+	target_compile_definitions(glm-header-only INTERFACE GLM_FORCE_SH4ZAM)
+	if (PLATFORM_DREAMCAST)
+		target_link_libraries(glm-header-only INTERFACE sh4zam)
+	else()
+		find_path(SH4ZAM_INCLUDE_DIR NAMES sh4zam/shz_sh4zam.h REQUIRED)
+		find_library(SH4ZAM_LIBRARY NAMES sh4zam REQUIRED)
+		set(THREADS_PREFER_PTHREAD_FLAG ON)
+		find_package(Threads REQUIRED)
+		target_include_directories(glm-header-only SYSTEM INTERFACE "$<BUILD_INTERFACE:${SH4ZAM_INCLUDE_DIR}>")
+		target_link_libraries(glm-header-only INTERFACE "$<BUILD_INTERFACE:${SH4ZAM_LIBRARY}>" "$<BUILD_INTERFACE:Threads::Threads>")
+	endif()
+endif()
+
 if (GLM_BUILD_LIBRARY)
 	add_library(glm
 		${ROOT_TEXT}      ${ROOT_MD}        ${ROOT_NAT}

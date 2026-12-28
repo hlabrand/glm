@@ -246,6 +246,26 @@ namespace detail
 */
 #	endif
 
+#	if GLM_ARCH & GLM_ARCH_SH4ZAM_BIT
+	template<>
+	struct storage<4, float, true>
+	{
+		typedef struct alignas(alignof(shz_mat4x4_t)) type {
+			float data[4];
+		} type;
+	};
+
+#	if !defined(GLM_FORCE_SH4ZAM_PAD_VEC3)
+	template<>
+	struct storage<3, float, true>
+	{
+		typedef struct alignas(4) type {
+			float data[3];
+		} type;
+	};
+#	endif
+#	endif
+
 	enum genTypeEnum
 	{
 		GENTYPE_VEC,

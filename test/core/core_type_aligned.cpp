@@ -64,6 +64,11 @@ static int test_storage_unaligned()
 static int test_vec3_aligned()
 {
 	int Error = 0;
+#if (GLM_ARCH & GLM_ARCH_SH4ZAM_BIT) && !defined(GLM_FORCE_SH4ZAM_PAD_VEC3)
+	std::size_t const ExpectedSize = 32;
+#else
+	std::size_t const ExpectedSize = 48;
+#endif
 
 #if GLM_COMPILER & GLM_COMPILER_CLANG
 #	pragma clang diagnostic push
@@ -82,7 +87,7 @@ static int test_vec3_aligned()
 #endif
 
 	std::size_t const Size1 = sizeof(Struct1);
-	Error += Size1 == 48 ? 0 : 1;
+	Error += Size1 == ExpectedSize ? 0 : 1;
 
 #if GLM_COMPILER & GLM_COMPILER_CLANG
 #	pragma clang diagnostic push
@@ -106,7 +111,7 @@ static int test_vec3_aligned()
 #endif
 
 	std::size_t const Size2 = sizeof(Struct2);
-	Error += Size2 == 48 ? 0 : 1;
+	Error += Size2 == ExpectedSize ? 0 : 1;
 
 	return Error;
 }

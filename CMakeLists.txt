@@ -121,6 +121,7 @@ option(GLM_ENABLE_SIMD_SSE4_2 "Enable SSE 4.2 optimizations" OFF)
 option(GLM_ENABLE_SIMD_AVX "Enable AVX optimizations" OFF)
 option(GLM_ENABLE_SIMD_AVX2 "Enable AVX2 optimizations" OFF)
 option(GLM_ENABLE_SIMD_NEON "Enable ARM NEON optimizations" OFF)
+option(GLM_ENABLE_SIMD_SH4ZAM "Enable SH4ZAM SH-4 optimizations" OFF)
 option(GLM_FORCE_PURE "Force 'pure' instructions" OFF)
 
 if(GLM_FORCE_PURE)
@@ -218,6 +219,10 @@ elseif(GLM_ENABLE_SIMD_NEON)
 	add_definitions(-DGLM_FORCE_INTRINSICS)
 
 	message(STATUS "GLM: ARM NEON instruction set")
+elseif(GLM_ENABLE_SIMD_SH4ZAM)
+	add_definitions(-DGLM_FORCE_SH4ZAM)
+
+	message(STATUS "GLM: SH4ZAM instruction set")
 endif()
 
 add_subdirectory(glm)
