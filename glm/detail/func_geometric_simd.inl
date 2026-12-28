@@ -210,3 +210,7 @@ namespace detail
 }//namespace glm
 
 #endif//GLM_ARCH & GLM_ARCH_SSE2_BIT
+
+#if GLM_ARCH & GLM_ARCH_SH4ZAM_BIT
+#	include "func_geometric_sh4.inl"
+#endif
