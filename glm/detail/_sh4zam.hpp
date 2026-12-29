@@ -4,6 +4,7 @@
 #pragma once
 
 #include "qualifier.hpp"
+#include <cstring>
 
 #if GLM_ARCH & GLM_ARCH_SH4ZAM_BIT
 
@@ -88,6 +89,96 @@ namespace sh4 {
 		return qua<float, Q>::wxyz(q.w, q.x, q.y, q.z);
 	}
 
+// Append inside namespace glm::sh4, right after from_shz_quat():
+        template<qualifier Q, bool Aligned = detail::is_aligned<Q>::value>
+        struct mat4_bridge;
+
+        template<qualifier Q>
+        struct mat4_bridge<Q, true>
+        {
+                GLM_FUNC_QUALIFIER static shz_mat4x4_t const* ptr(mat<4, 4, float, Q> const& m) noexcept
+                {
+                        static_assert(sizeof(mat<4, 4, float, Q>) == sizeof(shz_mat4x4_t), "SH4ZAM mat4 size mismatch");
+                        static_assert(alignof(mat<4, 4, float, Q>) >= alignof(shz_mat4x4_t), "SH4ZAM mat4 alignment mismatch");
+                        return reinterpret_cast<shz_mat4x4_t const*>(&m);
+                }
+                
+                GLM_FUNC_QUALIFIER static shz_mat4x4_t* ptr(mat<4, 4, float, Q>& m) noexcept
+                {
+                        static_assert(sizeof(mat<4, 4, float, Q>) == sizeof(shz_mat4x4_t), "SH4ZAM mat4 size mismatch");
+                        static_assert(alignof(mat<4, 4, float, Q>) >= alignof(shz_mat4x4_t), "SH4ZAM mat4 alignment mismatch");
+                        return reinterpret_cast<shz_mat4x4_t*>(&m);
+                }
+
+                GLM_FUNC_QUALIFIER static void xmtrx_load(mat<4, 4, float, Q> const& m) noexcept
+                {
+                        shz_xmtrx_load_4x4(ptr(m));
+                }
+
+                GLM_FUNC_QUALIFIER static void xmtrx_load_transpose(mat<4, 4, float, Q> const& m) noexcept
+                {
+                        shz_xmtrx_load_transpose_4x4(ptr(m));
+                }
+
+                GLM_FUNC_QUALIFIER static void xmtrx_store(mat<4, 4, float, Q>& m) noexcept
+                {
+                        shz_xmtrx_store_4x4(ptr(m));
+                }
+
+                GLM_FUNC_QUALIFIER static void mul(mat<4, 4, float, Q>& out, mat<4, 4, float, Q> const& m1, mat<4, 4, float, Q> const& m2) noexcept
+                {
+                        shz_xmtrx_load_apply_store_4x4(ptr(out), ptr(m1), ptr(m2));
+                }
+
+                GLM_FUNC_QUALIFIER static float determinant(mat<4, 4, float, Q> const& m) noexcept
+                {
+                        return shz_mat4x4_determinant(ptr(m));
+                }
+
+                GLM_FUNC_QUALIFIER static void inverse(mat<4, 4, float, Q>& out, mat<4, 4, float, Q> const& m) noexcept
+                {
+                        shz_mat4x4_inverse(ptr(m), ptr(out));
+                }
+        };
+                
+        template<qualifier Q>
+        struct mat4_bridge<Q, false>
+        {
+                GLM_FUNC_QUALIFIER static void xmtrx_load(mat<4, 4, float, Q> const& m) noexcept
+                {
+                        shz_xmtrx_load_unaligned_4x4(&m[0].x);
+                }
+
+                GLM_FUNC_QUALIFIER static void xmtrx_load_transpose(mat<4, 4, float, Q> const& m) noexcept
+                {
+                        shz_xmtrx_load_transpose_unaligned_4x4(&m[0].x);
+                }
+
+                GLM_FUNC_QUALIFIER static void xmtrx_store(mat<4, 4, float, Q>& m) noexcept
+                {
+                        shz_xmtrx_store_unaligned_4x4(&m[0].x);
+                }
+
+                GLM_FUNC_QUALIFIER static void mul(mat<4, 4, float, Q>& out, mat<4, 4, float, Q> const& m1, mat<4, 4, float, Q> const& m2) noexcept
+                {
+                        shz_xmtrx_load_apply_store_unaligned_4x4(&out[0].x, &m1[0].x, &m2[0].x);
+                }
+
+                GLM_FUNC_QUALIFIER static float determinant(mat<4, 4, float, Q> const& m) noexcept
+                {
+                        shz_xmtrx_load_unaligned_4x4(&m[0].x);
+                        return shz_xmtrx_determinant();
+                }
+
+                GLM_FUNC_QUALIFIER static void inverse(mat<4, 4, float, Q>& out, mat<4, 4, float, Q> const& m) noexcept
+                {
+                        shz_mat4x4_t src, dst;
+                        std::memcpy(&src, &m[0].x, sizeof(src));
+                        shz_mat4x4_inverse(&src, &dst);
+                        std::memcpy(&out[0].x, &dst, sizeof(dst));
+                }
+        };
+	
 } // namespace sh4
 } // namespace glm
 

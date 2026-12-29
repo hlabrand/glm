@@ -205,3 +205,7 @@ namespace glm
 #       endif
 	}
 }//namespace glm
+
+#if GLM_ARCH & GLM_ARCH_SH4ZAM_BIT
+#	include "matrix_transform_sh4.inl"
+#endif

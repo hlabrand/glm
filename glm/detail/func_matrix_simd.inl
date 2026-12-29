@@ -261,3 +261,7 @@ namespace detail
 }//namespace detail
 }//namespace glm
 #endif
+
+#if GLM_ARCH & GLM_ARCH_SH4ZAM_BIT
+#	include "func_matrix_sh4.inl"
+#endif
