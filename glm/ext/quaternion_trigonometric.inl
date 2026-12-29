@@ -35,3 +35,7 @@ namespace glm
 		return qua<T, Q>(glm::cos(a * static_cast<T>(0.5)), v * s);
 	}
 }//namespace glm
+
+#if GLM_ARCH & GLM_ARCH_SH4ZAM_BIT
+#	include "quaternion_trigonometric_sh4.inl"
+#endif

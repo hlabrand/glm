@@ -34,3 +34,6 @@ namespace glm
 	}
 }//namespace glm
 
+#if GLM_ARCH & GLM_ARCH_SH4ZAM_BIT
+#	include "quaternion_geometric_sh4.inl"
+#endif

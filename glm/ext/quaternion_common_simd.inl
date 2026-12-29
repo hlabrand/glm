@@ -16,3 +16,6 @@ namespace detail
 
 #endif//GLM_ARCH & GLM_ARCH_SSE2_BIT
 
+#if GLM_ARCH & GLM_ARCH_SH4ZAM_BIT
+#	include "quaternion_common_sh4.inl"
+#endif
