@@ -72,8 +72,64 @@ namespace detail
 	};
 #	endif//GLM_MODEL == GLM_MODEL_32 && GLM_COMPILER && GLM_COMPILER_VC
 
+template<typename T,
+		bool IsInt = std::is_integral<T>::value && !std::is_same<T, bool>::value,
+		std::size_t Size = sizeof(T),
+		bool IsSigned = std::is_signed<T>::value>
+	struct prefix_int
+	{};
+
 	template<typename T>
-	struct prefix{};
+	struct prefix_int<T, true, 1, false>
+	{
+		GLM_FUNC_QUALIFIER static char const * value() {return "u8";}
+	};
+
+	template<typename T>
+	struct prefix_int<T, true, 1, true>
+	{
+		GLM_FUNC_QUALIFIER static char const * value() {return "i8";}
+	};
+
+	template<typename T>
+	struct prefix_int<T, true, 2, false>
+	{
+		GLM_FUNC_QUALIFIER static char const * value() {return "u16";}
+	};
+
+	template<typename T>
+	struct prefix_int<T, true, 2, true>
+	{
+		GLM_FUNC_QUALIFIER static char const * value() {return "i16";}
+	};
+
+	template<typename T>
+	struct prefix_int<T, true, 4, false>
+	{
+		GLM_FUNC_QUALIFIER static char const * value() {return "u";}
+	};
+
+	template<typename T>
+	struct prefix_int<T, true, 4, true>
+	{
+		GLM_FUNC_QUALIFIER static char const * value() {return "i";}
+	};
+
+	template<typename T>
+	struct prefix_int<T, true, 8, false>
+	{
+		GLM_FUNC_QUALIFIER static char const * value() {return "u64";}
+	};
+
+	template<typename T>
+	struct prefix_int<T, true, 8, true>
+	{
+		GLM_FUNC_QUALIFIER static char const * value() {return "i64";}
+	};
+
+	template<typename T>
+	struct prefix : prefix_int<T>
+	{};
 
 	template<>
 	struct prefix<float>

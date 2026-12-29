@@ -6,6 +6,7 @@
 #include <ctime>
 #include <cassert>
 #include <cmath>
+#include <type_traits>
 
 namespace glm{
 namespace detail
@@ -95,11 +96,91 @@ namespace detail
 		}
 	};
 
-	template <length_t L, typename T, qualifier Q>
-	struct compute_linearRand
+template<length_t L, typename T, qualifier Q>
+	struct compute_linearRand;
+
+	template<length_t L, typename T, qualifier Q,
+		bool IsInt = std::is_integral<T>::value && !std::is_same<T, bool>::value,
+		std::size_t Size = sizeof(T),
+		bool IsSigned = std::is_signed<T>::value>
+	struct compute_linearRand_int
+	{};
+
+	template<length_t L, typename T, qualifier Q>
+	struct compute_linearRand_int<L, T, Q, true, 1, true>
 	{
-		GLM_FUNC_QUALIFIER static vec<L, T, Q> call(vec<L, T, Q> const& Min, vec<L, T, Q> const& Max);
+		GLM_FUNC_QUALIFIER static vec<L, T, Q> call(vec<L, T, Q> const& Min, vec<L, T, Q> const& Max)
+		{
+			return vec<L, T, Q>(compute_linearRand<L, int8, Q>::call(vec<L, int8, Q>(Min), vec<L, int8, Q>(Max)));
+		}
 	};
+
+	template<length_t L, typename T, qualifier Q>
+	struct compute_linearRand_int<L, T, Q, true, 1, false>
+	{
+		GLM_FUNC_QUALIFIER static vec<L, T, Q> call(vec<L, T, Q> const& Min, vec<L, T, Q> const& Max)
+		{
+			return vec<L, T, Q>(compute_linearRand<L, uint8, Q>::call(vec<L, uint8, Q>(Min), vec<L, uint8, Q>(Max)));
+		}
+	};
+
+	template<length_t L, typename T, qualifier Q>
+	struct compute_linearRand_int<L, T, Q, true, 2, true>
+	{
+		GLM_FUNC_QUALIFIER static vec<L, T, Q> call(vec<L, T, Q> const& Min, vec<L, T, Q> const& Max)
+		{
+			return vec<L, T, Q>(compute_linearRand<L, int16, Q>::call(vec<L, int16, Q>(Min), vec<L, int16, Q>(Max)));
+		}
+	};
+
+	template<length_t L, typename T, qualifier Q>
+	struct compute_linearRand_int<L, T, Q, true, 2, false>
+	{
+		GLM_FUNC_QUALIFIER static vec<L, T, Q> call(vec<L, T, Q> const& Min, vec<L, T, Q> const& Max)
+		{
+			return vec<L, T, Q>(compute_linearRand<L, uint16, Q>::call(vec<L, uint16, Q>(Min), vec<L, uint16, Q>(Max)));
+		}
+	};
+
+	template<length_t L, typename T, qualifier Q>
+	struct compute_linearRand_int<L, T, Q, true, 4, true>
+	{
+		GLM_FUNC_QUALIFIER static vec<L, T, Q> call(vec<L, T, Q> const& Min, vec<L, T, Q> const& Max)
+		{
+			return vec<L, T, Q>(compute_linearRand<L, int32, Q>::call(vec<L, int32, Q>(Min), vec<L, int32, Q>(Max)));
+		}
+	};
+
+	template<length_t L, typename T, qualifier Q>
+	struct compute_linearRand_int<L, T, Q, true, 4, false>
+	{
+		GLM_FUNC_QUALIFIER static vec<L, T, Q> call(vec<L, T, Q> const& Min, vec<L, T, Q> const& Max)
+		{
+			return vec<L, T, Q>(compute_linearRand<L, uint32, Q>::call(vec<L, uint32, Q>(Min), vec<L, uint32, Q>(Max)));
+		}
+	};
+
+	template<length_t L, typename T, qualifier Q>
+	struct compute_linearRand_int<L, T, Q, true, 8, true>
+	{
+		GLM_FUNC_QUALIFIER static vec<L, T, Q> call(vec<L, T, Q> const& Min, vec<L, T, Q> const& Max)
+		{
+			return vec<L, T, Q>(compute_linearRand<L, int64, Q>::call(vec<L, int64, Q>(Min), vec<L, int64, Q>(Max)));
+		}
+	};
+
+	template<length_t L, typename T, qualifier Q>
+	struct compute_linearRand_int<L, T, Q, true, 8, false>
+	{
+		GLM_FUNC_QUALIFIER static vec<L, T, Q> call(vec<L, T, Q> const& Min, vec<L, T, Q> const& Max)
+		{
+			return vec<L, T, Q>(compute_linearRand<L, uint64, Q>::call(vec<L, uint64, Q>(Min), vec<L, uint64, Q>(Max)));
+		}
+	};
+
+	template<length_t L, typename T, qualifier Q>
+	struct compute_linearRand : compute_linearRand_int<L, T, Q>
+	{};
 
 	template<length_t L, qualifier Q>
 	struct compute_linearRand<L, int8, Q>

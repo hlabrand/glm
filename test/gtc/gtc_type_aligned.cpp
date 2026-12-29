@@ -34,7 +34,11 @@ struct my_vec4_aligned
 	glm::uint32 a;
 	glm::aligned_vec4 b;
 };
+#if GLM_ARCH & GLM_ARCH_SH4ZAM_BIT
+static_assert(sizeof(my_vec4_aligned) == sizeof(glm::aligned_vec4) + alignof(glm::aligned_vec4), "glm::vec4 aligned is not correct");
+#else
 static_assert(sizeof(my_vec4_aligned) == sizeof(glm::aligned_vec4) * 2, "glm::vec4 aligned is not correct");
+#endif
 
 #if GLM_COMPILER & GLM_COMPILER_CLANG
 #	pragma clang diagnostic pop
